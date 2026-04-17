@@ -2,6 +2,7 @@ package com.sahib.profiru.controller;
 
 import com.sahib.profiru.dto.LoginRequestDto;
 import com.sahib.profiru.dto.RegisterRequestDto;
+import com.sahib.profiru.service.JwtService;
 import com.sahib.profiru.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;

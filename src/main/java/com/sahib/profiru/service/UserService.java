@@ -11,10 +11,12 @@ import org.springframework.stereotype.Service;
 public class UserService {
     UserRepository userRepository;
     PasswordEncoder passwordEncoder;
+    JwtService jwtService;
 
-    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder,  JwtService jwtService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.jwtService = jwtService;
     }
     public User registerUser(RegisterRequestDto requestDto){
         if(userRepository.findByEmail(requestDto.getEmail()) != null){
@@ -31,15 +33,12 @@ public class UserService {
     }
     public String loginUser(LoginRequestDto loginRequestDto){
         User user = userRepository.findByEmail(loginRequestDto.getEmail());
-
         if(user==null){
             throw new RuntimeException("User not found");
         }
-
-        if(passwordEncoder.matches(loginRequestDto.getPassword(),user.getPassword())){
-            return "success";
+        if(!passwordEncoder.matches(loginRequestDto.getPassword(),user.getPassword())){
+            throw new RuntimeException("password is incorrect");
         }
-        throw new RuntimeException("password is incorrect");
+        return jwtService.generateToken(loginRequestDto.getEmail());
     }
-
 }
