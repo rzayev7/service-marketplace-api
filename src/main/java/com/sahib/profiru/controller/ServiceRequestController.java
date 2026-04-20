@@ -2,7 +2,9 @@ package com.sahib.profiru.controller;
 
 import com.sahib.profiru.dto.CreateServiceRequestDto;
 import com.sahib.profiru.entity.ServiceRequest;
+import com.sahib.profiru.exception.UnauthorizedException;
 import com.sahib.profiru.service.ServiceRequestService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -21,9 +23,9 @@ public class ServiceRequestController {
     }
 
     @PostMapping("/requests")
-    public ServiceRequest createService(@RequestBody CreateServiceRequestDto dto, Principal principal) {
+    public ServiceRequest createService(@Valid @RequestBody CreateServiceRequestDto dto, Principal principal) {
         if (principal == null) {
-            throw new RuntimeException("User is not authenticated");
+            throw new UnauthorizedException("User is not authenticated");
         }
 
         String userEmail = principal.getName();
@@ -35,7 +37,10 @@ public class ServiceRequestController {
     }
 
     @GetMapping("/requests/{id}")
-    public ServiceRequest getServiceRequest(@PathVariable Long id,  Principal principal) {
+    public ServiceRequest getServiceRequest(@PathVariable Long id, Principal principal) {
+        if (principal == null) {
+            throw new UnauthorizedException("User is not authenticated");
+        }
         return serviceRequestService.getRequestById(id,principal.getName());
     }
 

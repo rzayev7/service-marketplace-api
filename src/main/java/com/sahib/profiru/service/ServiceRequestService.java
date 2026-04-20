@@ -4,6 +4,8 @@ import com.sahib.profiru.dto.CreateServiceRequestDto;
 import com.sahib.profiru.entity.RequestStatus;
 import com.sahib.profiru.entity.ServiceRequest;
 import com.sahib.profiru.entity.User;
+import com.sahib.profiru.exception.ForbiddenException;
+import com.sahib.profiru.exception.ResourceNotFoundException;
 import com.sahib.profiru.repository.ServiceRequestRepository;
 import com.sahib.profiru.repository.UserRepository;
 import org.springframework.stereotype.Service;
@@ -22,7 +24,7 @@ public class ServiceRequestService {
         public ServiceRequest createRequest(CreateServiceRequestDto dto, String userEmail ) {
             User user = userRepository.findByEmail(userEmail);
             if (user == null) {
-                throw new RuntimeException("User not found");
+                throw new ResourceNotFoundException("User not found");
             }
             ServiceRequest serviceRequest = new ServiceRequest();
             serviceRequest.setTitle(dto.getTitle());
@@ -39,9 +41,9 @@ public class ServiceRequestService {
 
         public ServiceRequest getRequestById(Long id,String email){
             ServiceRequest request = serviceRequestRepository.findById(Math.toIntExact(id))
-                    .orElseThrow(() -> new RuntimeException("Request not found"));
+                    .orElseThrow(() -> new ResourceNotFoundException("Request not found"));
             if (!request.getClient().getEmail().equals(email)) {
-                throw new RuntimeException("Access denied");
+                throw new ForbiddenException("Access denied");
             }
             return request;
         }
