@@ -49,7 +49,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             if (user != null && jwtService.isTokenValid(jwt, user.getEmail())) {
                 UsernamePasswordAuthenticationToken authToken =
                         new UsernamePasswordAuthenticationToken(
-                                user,
+                                email,
                                 null,
                                 List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole().name()))
                         );
